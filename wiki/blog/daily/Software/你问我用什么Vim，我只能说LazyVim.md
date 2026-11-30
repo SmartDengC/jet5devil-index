@@ -180,45 +180,26 @@ Ctrl + / 打开控制台
 
 ```
 ? -> show help
-
 \# -> fuzzy_sorter
-
 . -> set root
-
 A -> add directory 添加目录
-
 C -> close node
-
 H -> toggle hidden 切换是否展示隐藏文件
-
+I -> 切换是否展示未跟踪的 git 文件
 P -> toggle preview 切换预览功能
-
 S -> open split 横向打开文件
-
 s -> open vsplit 纵向打开文件
-
 a -> add
-
 c -> copy
-
 d -> delete
-
 e -> toggle auto expand width ?
-
 f -> filter on submit 搜索
-
 m -> move 修改文件名称
-
 q -> close window
-
 r -> rename
-
 y -> copy to clipboard
-
 z -> close all nodes
 ```
-
-
 
 ### 3.1、[LintaoAmons/easy-commands.nvim](https://github.com/LintaoAmons/easy-commands.nvim)
 
@@ -307,5 +288,11 @@ Vim 使用技巧
 :1,15000w newFile.txt  # 将 1-15000 行保存到新文件newFile.txt
 ```
 
+2、LazyExtras用法
 
+在 Neovim 的 Dashboard（启动首页）上，直接按下 **`x`** 键即可打开。
 
+- Enabled：当前已经启用的 Extras。
+- Recommended Languages：根据你当前打开的文件类型或所在目录，**智能推荐**的语言扩展。
+- Recommended Plugins：大多数用户都会觉得有用的推荐插件。
+- Plugins / Languages：所有其他可按需选择的插件和语言扩展。
