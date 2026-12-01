@@ -100,11 +100,18 @@ conda deactivate 退出虚拟环境
 
 conda虚拟环境包管理
 
-
-
 ## 三、UV
 
 uvicorn是什么？[Python Uvicorn 简介](https://blog.csdn.net/m0_37531129/article/details/108979071)
+
+安装uv服务：
+
+- Mac or Linux： `curl -LsSf https://astral.sh/uv/install.sh | sh`
+- Windowns: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
+
+然后通过 uv --version 来显示版本。
+
+
 
 `uv init -p 3.13.12` 
 
@@ -119,4 +126,17 @@ uvicorn是什么？[Python Uvicorn 简介](https://blog.csdn.net/m0_37531129/art
 `uv add` 下载对应的依赖，比如uv add requests 下载http请求包
 
 - 例如：`uv add sentence_transformers chromadb google-genai python-dotenv --index-url https://pypi.tuna.tsinghua.edu.cn/simple` 使用清华源下载对应的依赖。
+
+`uv cache clean`
+
+配置 uv 源地址：
+
+```
+# 方式1：全局配置
+uv config set index-url https://mirrors.aliyun.com/pypi/simple/
+
+# 方式2：仅在项目 pyproject.toml 中配置
+[tool.uv]
+index-url = "https://mirrors.aliyun.com/pypi/simple/"
+```
 
