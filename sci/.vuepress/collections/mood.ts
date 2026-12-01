@@ -19,12 +19,7 @@ export default defineCollection({
       text: "复盘",
       icon: "tabler:mood-tongue-wink",
       items: [
-        "复盘/2026年",
-        {
-          text: "",
-          icon: "tabler:mood-tongue-wink",
-          items: ["复盘/日期/Apr 21, 2026", "复盘/日期/May 16, 2026"],
-        },
+        "复盘/2026年"
       ],
     },
     {
