@@ -5,11 +5,9 @@ permalink: /article/xbpnj1n8/
 ---
 本文记录在无图形化 Ubuntu 服务器上安装 Mihomo（Clash Meta 内核）、导入订阅、排查网络问题.
 
-并让 Docker 中的 Freqtrade 通过 Mihomo 访问 Binance 的完整过程。
-
 <!-- more -->
 
-# Ubuntu 无图形化服务器配置 Mihomo，并为 Freqtrade 配置代理
+# Ubuntu 无图形化服务器配置 Mihomo
 
 ## 1. 问题背景
 
@@ -25,30 +23,25 @@ Could not load markets, therefore cannot start
 
 在中国大陆云服务器上，直连 Binance API 可能受到网络路由、出口网络或区域限制影响，因此需要通过可用的代理节点访问。
 
-## 2. 确认服务器架构
+## 2. 安装 Mihomo
+
+**确认服务器架构**
 
 ```bash
-dpkg --print-architecture
-```
-
-本文服务器返回：
-
-```text
+ubuntu@VM-0-8-ubuntu:~$ dpkg --print-architecture
 amd64
 ```
 
 因此下载 `linux-amd64-compatible` 版本。`compatible` 版本兼容性较好，适合不确定 CPU 指令集的服务器。
 
-## 3. 安装 Mihomo
-
-安装依赖：
+**安装依赖：**
 
 ```bash
 sudo apt update
 sudo apt install -y curl gzip ca-certificates
 ```
 
-下载并安装 Mihomo：
+**下载并安装 Mihomo：**
 
 ```bash
 MIHOMO_VERSION=v1.19.28
@@ -79,7 +72,7 @@ gzip -dc /tmp/mihomo.gz | sudo tee /usr/local/bin/mihomo >/dev/null
 sudo chmod +x /usr/local/bin/mihomo
 ```
 
-## 4. 创建运行用户和配置目录
+## 3. 创建运行用户和配置目录
 
 ```bash
 sudo useradd --system --no-create-home \
@@ -89,9 +82,9 @@ sudo mkdir -p /etc/mihomo
 sudo chown -R mihomo:mihomo /etc/mihomo
 ```
 
-## 5. 下载和识别订阅文件
+## 4. 下载和识别订阅文件
 
-### 5.1 使用原始订阅 URL
+### 4.1 使用原始订阅 URL
 
 命令中必须使用原始 URL：
 
@@ -106,7 +99,7 @@ sudo curl -L 'https://订阅服务商提供的原始链接' \
 [https://example.com/sub/xxx](https://example.com/sub/xxx)
 ```
 
-### 5.2 订阅请求返回 403
+### 4.2 订阅请求返回 403
 
 如果文件内容是：
 
@@ -125,7 +118,7 @@ sudo curl -L 'https://订阅服务商提供的原始链接' \
 
 不要把 403 错误文本直接作为 Mihomo 配置启动。
 
-### 5.3 订阅文件是 Base64，而不是 YAML
+### 4.3 订阅文件是 Base64，而不是 YAML
 
 如果执行：
 
@@ -148,6 +141,8 @@ sudo cp /etc/mihomo/config.yaml /etc/mihomo/proxy_provider.txt
 ```
 
 然后用下面的内容重新生成真正的 `/etc/mihomo/config.yaml`：
+
+(下面是生成的最终的内容示例)
 
 ```yaml
 mixed-port: 7890
@@ -186,9 +181,35 @@ sudo chown -R mihomo:mihomo /etc/mihomo
 
 Mihomo 的 `file` 类型 proxy-provider 支持 Base64 节点 URI 文件。详见 [Mihomo proxy-providers 文档](https://wiki.metacubex.one/en/config/proxy-providers/content/)。
 
+### 4.4 代理测速
+
+有的时候需要看每个节点的速度以及是否能够访问，需要下面命令：
+
+```bash
+curl -s "http://127.0.0.1:9090/providers/proxies/subscription" | python3 -c "
+import sys, json
+data = json.load(sys.stdin)
+proxies = data.get('proxies', [])
+results = []
+for p in proxies:
+    name = p.get('name', '') if isinstance(p, dict) else str(p)
+    history = p.get('history', []) if isinstance(p, dict) else []
+    delay = history[-1]['delay'] if history else 0
+    results.append((delay, name))
+results.sort(key=lambda x: (x[0] == 0, x[0]))
+for delay, name in results:
+    if delay == 0:
+        print(f'❌    超时  {name}')
+    else:
+        print(f'✅ {delay:>5}ms  {name}')
+"
+```
+
 ## 6. 创建 systemd 服务
 
-创建服务文件：
+创建 mihomo 系统服务，方便使用 systemctl 来控制。
+
+**创建服务文件：**
 
 ```bash
 sudo tee /etc/systemd/system/mihomo.service >/dev/null <<'EOF'
@@ -229,18 +250,13 @@ sudo journalctl -u mihomo -f
 确认代理端口：
 
 ```bash
-sudo ss -lntp | grep 7890
-```
-
-正常日志类似：
-
-```text
-Mixed(http+socks) proxy listening at: [::]:7890
+ubuntu@VM-0-8-ubuntu:~$ sudo ss -lntp | grep 7890
+LISTEN    0         4096                     *:7890                   *:*        users:(("mihomo",pid=1636664,fd=6))                                            
 ```
 
 ## 7. 测试 Mihomo 代理
 
-必须使用普通 URL，不要带 Markdown 的 `[ ]( )`：
+返回 `204` 表示 Mihomo 代理和当前节点基本可用。
 
 ```bash
 curl --proxy http://127.0.0.1:7890 \
@@ -249,9 +265,7 @@ curl --proxy http://127.0.0.1:7890 \
   -o /dev/null -w '%{http_code}\n'
 ```
 
-返回 `204` 表示 Mihomo 代理和当前节点基本可用。
-
-测试 Binance：
+测试 Binance，成功时通常返回 200：
 
 ```bash
 curl --proxy http://127.0.0.1:7890 \
@@ -260,24 +274,12 @@ curl --proxy http://127.0.0.1:7890 \
   -o /dev/null -w '%{http_code}\n'
 ```
 
-成功时通常返回：
-
-```text
-200
-```
-
-或者直接查看响应：
+直接查看响应，预期结果为 `{}`:
 
 ```bash
 curl --proxy http://127.0.0.1:7890 \
   --connect-timeout 15 \
   https://api.binance.com/api/v3/ping
-```
-
-预期结果：
-
-```json
-{}
 ```
 
 ## 8. 处理代理节点连接超时
@@ -328,16 +330,10 @@ curl -sS http://127.0.0.1:9090/version
 查看代理列表：
 
 ```bash
-curl -sS http://127.0.0.1:9090/proxies | jq '.proxies | keys'
-```
-
-查看 `PROXY` 组：
-
-```bash
 curl -sS http://127.0.0.1:9090/proxies/PROXY | jq
 ```
 
-切换节点：
+切换节点，将 `节点名称` 替换为实际节点名：
 
 ```bash
 curl -sS -X PUT \
@@ -346,104 +342,9 @@ curl -sS -X PUT \
   -d '{"name":"节点名称"}'
 ```
 
-将 `节点名称` 替换为实际节点名。
+`9090` 只绑定到 `127.0.0.1`，不要开放到云公网安全组。
 
-`9090` 只绑定到 `127.0.0.1`，不要开放到腾讯云公网安全组。
-
-## 10. 修改 Freqtrade Docker Compose
-
-当前项目的 `docker-compose.yml` 需要在 `freqtrade` 服务下增加：
-
-```yaml
-extra_hosts:
-  - "host.docker.internal:host-gateway"
-```
-
-完整结构示例：
-
-```yaml
-services:
-  freqtrade:
-    image: freqtradeorg/freqtrade:stable
-    restart: unless-stopped
-    container_name: freqtrade
-
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-
-    volumes:
-      - "./user_data:/freqtrade/user_data"
-
-    ports:
-      - "127.0.0.1:8080:8080"
-
-    command: >
-      trade
-      --logfile /freqtrade/user_data/logs/freqtrade.log
-      --db-url sqlite:////freqtrade/user_data/tradesv3.sqlite
-      --config /freqtrade/user_data/config.json
-      --strategy SampleStrategy
-```
-
-`host.docker.internal` 通过 `host-gateway` 指向 Docker 宿主机，因此容器可以访问宿主机上的 Mihomo `7890` 端口。
-
-不要在容器中使用 `127.0.0.1:7890`，因为那会指向 Freqtrade 容器自身，而不是 Ubuntu 宿主机。
-
-## 11. 修改 Freqtrade 配置
-
-在 `user_data/config.json` 的 `exchange` 配置中加入 CCXT 代理：
-
-```json
-"exchange": {
-    "name": "binance",
-    "api_key": "",
-    "secret": "",
-    "ccxt_config": {
-        "httpsProxy": "http://host.docker.internal:7890",
-        "wsProxy": "http://host.docker.internal:7890"
-    },
-    "ccxt_async_config": {
-        "httpsProxy": "http://host.docker.internal:7890",
-        "wsProxy": "http://host.docker.internal:7890"
-    }
-}
-```
-
-其中：
-
-- `httpsProxy` 用于 Binance HTTPS REST API 请求；
-- `wsProxy` 用于 WebSocket 连接；
-- Freqtrade 使用异步 CCXT，因此同时配置 `ccxt_config` 和 `ccxt_async_config` 更稳妥。
-
-Freqtrade 官方代理配置见：[Proxy exchange requests](https://docs.freqtrade.io/en/2026.3/configuration/#proxy-exchange-requests)。
-
-## 12. 重启和验证 Freqtrade
-
-在项目目录执行：
-
-```bash
-cd ~/github/ft_userdata
-docker compose config
-docker compose up -d --force-recreate
-docker logs -f freqtrade
-```
-
-也可以验证容器是否能通过宿主机 Mihomo 访问 Binance：
-
-```bash
-docker exec freqtrade python -c \
-'import urllib.request; p=urllib.request.ProxyHandler({"http":"http://host.docker.internal:7890","https":"http://host.docker.internal:7890"}); print(urllib.request.build_opener(p).open("https://api.binance.com/api/v3/ping", timeout=15).status)'
-```
-
-返回：
-
-```text
-200
-```
-
-表示 Docker 容器到宿主机 Mihomo，再到 Binance 的网络链路正常。
-
-## 13. 常见问题速查
+## 10. 常见问题速查
 
 | 现象 | 原因 | 处理方式 |
 | --- | --- | --- |
@@ -455,7 +356,7 @@ docker exec freqtrade python -c \
 | `9090 connection refused` | 未配置 `external-controller` | 在主配置中加入控制器配置并重启 |
 | Docker 中连接 `127.0.0.1:7890` 失败 | 容器内的 loopback 不是宿主机 | 使用 `host.docker.internal:7890` |
 
-## 14. 安全注意事项
+## 11. 安全注意事项
 
 - 不要把订阅链接提交到 Git 或发到公开聊天中；订阅 URL 通常包含节点凭据。
 - 不要开放腾讯云安全组中的 `7890` 和 `9090` 端口。
@@ -463,7 +364,9 @@ docker exec freqtrade python -c \
 - 如果这些信息已经泄露，应在对应服务后台重新生成。
 - Freqtrade 从 dry-run 切换到实盘前，应使用新的数据库，并再次确认 API Key 权限和代理线路。
 
-# 20261103
+## 12、问题集
+
+20261103
 
 今天在使用的时候，出现了下面的问题，
 
@@ -477,24 +380,17 @@ ubuntu@VM-0-8-ubuntu:~/github/stock-exchange-reviews$
 
 但是也不知道是哪里的问题，后面重新配置了一次 VPN 的链接信息，重新选择了节点之后就可以使用了。
 
-设置代理：
-
 ```shell
+# 设置代理：
 git config --global http.proxy http://127.0.0.1:7890
 git config --global https.proxy https://127.0.0.1:7890
-```
-
-取消代理：
-
-```shell
+# 取消代理：
 git config --global --unset http.proxy
 git config --global --unset https.proxy
-```
-
-查看代理：
-
-```shell
+# 查看代理：
 git config --global --get http.proxy
 git config --global --get https.proxy
 ```
+
+
 

@@ -13,7 +13,7 @@ permalink: /self/wbggjtrk/
 
 项目依赖的一些服务：
 
-```
+```shell
 ubuntu@VM-0-8-ubuntu:~/gitee/SuperMew$ docker compose -f docker-compose.prod.yml  ps 
 NAME                         IMAGE                         COMMAND                  SERVICE      CREATED      STATUS                PORTS
 supermew-milvus-attu         zilliz/attu:v2.5.11           "docker-entrypoint.s…"   attu         2 days ago   Up 2 days             127.0.0.1:8011->3000/tcp
@@ -29,7 +29,7 @@ supermew-milvus-standalone   milvusdb/milvus:v2.5.14       "/tini -- milvus run�
 
 后端起服务了， 后端是用系统的服务，/etc/systemd/system/supermew.service 服务路径，操作命令
 
- ```
+ ```shell
  sudo systemctl daemon-reload
  sudo systemctl enable supermew
  sudo systemctl start supermew
