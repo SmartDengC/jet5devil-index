@@ -101,6 +101,7 @@ conda deactivate 退出虚拟环境
 conda虚拟环境包管理
 
 ## 三、UV
+[astral-sh/uv](https://github.com/astral-sh/uv)
 
 uvicorn是什么？[Python Uvicorn 简介](https://blog.csdn.net/m0_37531129/article/details/108979071)
 
