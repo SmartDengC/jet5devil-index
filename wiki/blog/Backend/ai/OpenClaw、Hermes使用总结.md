@@ -273,7 +273,7 @@ root@hk6613497194:~#
 
 [我的订阅](https://joybuilder-console.jdcloud.com/system/subscribe/list)
 
-### 3、Kimi Plan（不推荐）
+### 3、Kimi Plan
 
 在openclaw中绑定了，一直偷偷的扣我token， 49块。
 
@@ -402,7 +402,7 @@ ollama run minimax-2.1
 
 后面需要在使用服务器上配置使用 ollama
 
-### 11、SCNET超算平台
+### 10、SCNET超算平台
 
 [API KEY](https://www.scnet.cn/ui/console/index.html#/llm/models)
 
@@ -417,7 +417,31 @@ ollama run minimax-2.1
           contextWindow: 138170
 ```
 
+### 11、[硅基流动](https://cloud.siliconflow.cn/me/models)
 
+```shell
+## siliconfig 模型
+DENGCONG_LLM_URL='https://api.siliconflow.cn/v1/chat/completions'
+DENGCONG_LLM_API_KEY='api-key'
+DENGCONG_LLM_MODEL='deepseek-ai/DeepSeek-V4.1-Flash'
+```
+
+20261212
+
+今天在使用硅基流动的时候，发现自己的API Key 被使用过，肯定不是我用的，把我16元的优惠券容量使用了。
+
+从 12 日的凌晨 1 点多开始，一直用到早上7点多，我肯定不是我使用的，也不是cherry studio 用的。
+
+| API Key ID | API Key 描述                 | 模型名称        | 原始用量  | 抵扣用量 | 用量单位 | 代金券抵扣金额 | 账单金额 |
+| :--------- | :--------------------------- | :-------------- | :-------- | :------- | :------- | :------------- | :------- |
+| 7f1fae83   | cherry studio(sk-h***smlzgf) | zai-org/GLM-5.3 | 4853.5940 | 0.0000   | K tokens | ¥ 12.2462      | ¥ 0.0000 |
+
+
+
+| 计费周期         | 费用流水ID         | 费用发生时间     | 计费项                                     | 计费项原始用量 | 资源包抵扣后余量 |
+| :--------------- | :----------------- | :--------------- | :----------------------------------------- | :------------- | :--------------- |
+| 2026-12-12 01:47 | B202612122514215_0 | 2026-12-12 01:46 | zai-org/glm-5.3.online.output-tokens       | 0.2140         | 0.2140           |
+| 2026-12-12 01:46 | B202612122296786_2 | 2026-12-12 01:45 | zai-org/glm-5.3.online.cached-input-tokens | 148.3520       | 148.3520         |
 
 ## 三、OpenClaw 集成第三方软件
 
