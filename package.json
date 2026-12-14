@@ -20,20 +20,20 @@
   "dependencies": {
     "@iconify/json": "^2.2.408",
     "@pengzhanbo/utils": "^2.1.0",
-    "@vuepress/bundler-vite": "2.0.0-rc.30",
-    "@vuepress/plugin-baidu-analytics": "2.0.0-rc.130",
-    "@vuepress/plugin-google-analytics": "2.0.0-rc.130",
-    "@vuepress/plugin-llms": "2.0.0-rc.130",
-    "@vuepress/shiki-twoslash": "2.0.0-rc.130",
+    "@vuepress/bundler-vite": "2.0.0-rc.33",
+    "@vuepress/plugin-baidu-analytics": "2.0.0-rc.144",
+    "@vuepress/plugin-google-analytics": "2.0.0-rc.144",
+    "@vuepress/plugin-llms": "2.0.0-rc.144",
+    "@vuepress/shiki-twoslash": "2.0.0-rc.144",
     "cz-conventional-changelog": "^3.3.0",
     "gitmojis": "^3.15.0",
     "katex": "^0.16.25",
-    "mermaid": "^11.14.0",
+    "mermaid": "^12.3.0",
     "tinyglobby": "^0.2.15",
-    "vue": "^3.5.34",
-    "vue-router": "4.1.6",
-    "vuepress": "2.0.0-rc.30",
-    "vuepress-theme-plume": "1.0.0-rc.201"
+    "vue": "^3.5.46",
+    "vue-router": "^5.5.1",
+    "vuepress": "2.0.0-rc.33",
+    "vuepress-theme-plume": "1.0.0-rc.221"
   },
   "devDependencies": {
     "@pengzhanbo/eslint-config-vue": "^1.40.0",
@@ -50,7 +50,12 @@
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild"
-    ]
+    ],
+    "overrides": {
+      "@vuepress/plugin-comment": "2.0.0-rc.143",
+      "@vuepress/plugin-docsearch": "2.0.0-rc.143",
+      "@vuepress/plugin-feed": "2.0.0-rc.142"
+    }
   },
   "config": {
     "commitizen": {

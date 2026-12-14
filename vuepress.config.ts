@@ -1,26 +1,11 @@
 import { viteBundler } from "@vuepress/bundler-vite";
 import { defineUserConfig } from "vuepress";
 import { plumeTheme } from "vuepress-theme-plume";
-import { getDirname, path } from "vuepress/utils";
-
-const __dirname = getDirname(import.meta.url);
 
 export default defineUserConfig({
   base: "/",
 
-  bundler: viteBundler({
-    viteOptions: {
-      resolve: {
-        alias: {
-          // 明确指定vue-router的解析路径
-          "vue-router": path.resolve(
-            __dirname,
-            "node_modules/vue-router/dist/vue-router.esm-bundler.js"
-          ),
-        },
-      },
-    },
-  }),
+  bundler: viteBundler(),
   theme: plumeTheme({
     codeHighlighter: {
       collapsedLines: true,

@@ -9,7 +9,9 @@ permalink: /article/xbpnj1n8/
 
 # Ubuntu 无图形化服务器配置 Mihomo
 
-## 1. 问题背景
+## 1、问题背景
+
+简单来说就是服务器无法访问国外的服务，下面是一个具体的例子。
 
 Freqtrade 启动时出现：
 
@@ -23,7 +25,7 @@ Could not load markets, therefore cannot start
 
 在中国大陆云服务器上，直连 Binance API 可能受到网络路由、出口网络或区域限制影响，因此需要通过可用的代理节点访问。
 
-## 2. 安装 Mihomo
+## 2、安装 Mihomo
 
 **确认服务器架构**
 
@@ -72,7 +74,7 @@ gzip -dc /tmp/mihomo.gz | sudo tee /usr/local/bin/mihomo >/dev/null
 sudo chmod +x /usr/local/bin/mihomo
 ```
 
-## 3. 创建运行用户和配置目录
+## 3、创建运行用户和配置目录
 
 ```bash
 sudo useradd --system --no-create-home \
@@ -82,9 +84,9 @@ sudo mkdir -p /etc/mihomo
 sudo chown -R mihomo:mihomo /etc/mihomo
 ```
 
-## 4. 下载和识别订阅文件
+## 4、下载和识别订阅文件
 
-### 4.1 使用原始订阅 URL
+### 4.1、使用原始订阅 URL
 
 命令中必须使用原始 URL：
 
@@ -93,13 +95,14 @@ sudo curl -L 'https://订阅服务商提供的原始链接' \
   -o /etc/mihomo/config.yaml
 ```
 
-不能把 Markdown 链接格式直接复制到 Shell：
+这样就会把订阅的内容写入到/etc/mihomo/config.yaml 文件中， 看一下文件内容（cat /etc/mihomo/config.yaml），是否存在下面的两个问题：
 
-```text
-[https://example.com/sub/xxx](https://example.com/sub/xxx)
-```
+- 订阅请求返回 403
+- 订阅文件是 Base64，而不是 YAML
 
-### 4.2 订阅请求返回 403
+### 4.2、订阅URL 的过程问题
+
+#### 4.2.1、订阅请求返回 403
 
 如果文件内容是：
 
@@ -118,7 +121,7 @@ sudo curl -L 'https://订阅服务商提供的原始链接' \
 
 不要把 403 错误文本直接作为 Mihomo 配置启动。
 
-### 4.3 订阅文件是 Base64，而不是 YAML
+#### 4.2.2、订阅文件是 Base64，而不是 YAML
 
 如果执行：
 
@@ -140,9 +143,7 @@ dmxlc3M6Ly...
 sudo cp /etc/mihomo/config.yaml /etc/mihomo/proxy_provider.txt
 ```
 
-然后用下面的内容重新生成真正的 `/etc/mihomo/config.yaml`：
-
-(下面是生成的最终的内容示例)
+然后用下面的内容替换原有的 `/etc/mihomo/config.yaml`文件内容：
 
 ```yaml
 mixed-port: 7890
@@ -181,7 +182,7 @@ sudo chown -R mihomo:mihomo /etc/mihomo
 
 Mihomo 的 `file` 类型 proxy-provider 支持 Base64 节点 URI 文件。详见 [Mihomo proxy-providers 文档](https://wiki.metacubex.one/en/config/proxy-providers/content/)。
 
-### 4.4 代理测速
+### 4.3、代理测速
 
 有的时候需要看每个节点的速度以及是否能够访问，需要下面命令：
 
@@ -205,7 +206,7 @@ for delay, name in results:
 "
 ```
 
-## 6. 创建 systemd 服务
+## 5、创建 systemd 服务
 
 创建 mihomo 系统服务，方便使用 systemctl 来控制。
 
@@ -254,7 +255,7 @@ ubuntu@VM-0-8-ubuntu:~$ sudo ss -lntp | grep 7890
 LISTEN    0         4096                     *:7890                   *:*        users:(("mihomo",pid=1636664,fd=6))                                            
 ```
 
-## 7. 测试 Mihomo 代理
+## 6、测试 Mihomo 代理
 
 返回 `204` 表示 Mihomo 代理和当前节点基本可用。
 
@@ -282,7 +283,7 @@ curl --proxy http://127.0.0.1:7890 \
   https://api.binance.com/api/v3/ping
 ```
 
-## 8. 处理代理节点连接超时
+## 7、处理代理节点连接超时
 
 如果 Mihomo 日志显示：
 
@@ -300,7 +301,7 @@ curl --proxy http://127.0.0.1:7890 \
 
 如果所有节点都无法访问 Binance，可能是节点出口 IP 被 Binance 限制，或者订阅服务商不支持 Binance 线路。
 
-## 9. 可选：启用 Mihomo 控制器
+## 8、可选：启用 Mihomo 控制器
 
 如果需要通过 API 查看或切换节点，在 `/etc/mihomo/config.yaml` 顶层加入：
 
@@ -344,27 +345,22 @@ curl -sS -X PUT \
 
 `9090` 只绑定到 `127.0.0.1`，不要开放到云公网安全组。
 
-## 10. 常见问题速查
+## 9、常见问题速查
 
 | 现象 | 原因 | 处理方式 |
 | --- | --- | --- |
-| `Could not load markets` | Freqtrade 无法访问 Binance 市场接口 | 检查宿主机和容器的代理链路 |
-| 订阅返回 `403 ASN blacklist` | 订阅服务商拒绝云服务器 IP/ASN | 本地下载后上传，或联系服务商加白 |
 | `config.yaml` 以 `dmxlc3M6...` 开头 | 文件是 Base64 节点列表，不是主 YAML | 保存为 provider 文件，用 `proxy-providers` 引入 |
-| `7890` 没有监听 | Mihomo 服务未启动或配置错误 | 查看 `systemctl status` 和 `journalctl` |
-| Google `204`，Binance 超时 | 当前代理节点无法访问 Binance | 切换节点或更换线路 |
-| `9090 connection refused` | 未配置 `external-controller` | 在主配置中加入控制器配置并重启 |
-| Docker 中连接 `127.0.0.1:7890` 失败 | 容器内的 loopback 不是宿主机 | 使用 `host.docker.internal:7890` |
+| `7890` 没有监听                     | Mihomo 服务未启动或配置错误         | 查看 `systemctl status` 和 `journalctl`         |
+| Google `204`，Binance 超时          | 当前代理节点无法访问 Binance        | 切换节点或更换线路                              |
+| `9090 connection refused`           | 未配置 `external-controller`        | 在主配置中加入控制器配置并重启                  |
+| Docker 中连接 `127.0.0.1:7890` 失败 | 容器内的 loopback 不是宿主机        | 使用 `host.docker.internal:7890`                |
 
-## 11. 安全注意事项
+**安全注意事项：**
 
-- 不要把订阅链接提交到 Git 或发到公开聊天中；订阅 URL 通常包含节点凭据。
 - 不要开放腾讯云安全组中的 `7890` 和 `9090` 端口。
 - 不要在文档、日志或截图中暴露 Binance API Key、Secret、Telegram Token、JWT Secret、WebSocket Token。
 - 如果这些信息已经泄露，应在对应服务后台重新生成。
 - Freqtrade 从 dry-run 切换到实盘前，应使用新的数据库，并再次确认 API Key 权限和代理线路。
-
-## 12、问题集
 
 20261103
 
@@ -392,5 +388,8 @@ git config --global --get http.proxy
 git config --global --get https.proxy
 ```
 
+20261212
 
+今天误触使用`sudo systemctl restart mihomo` 重启了mihomo的服务，后面mihomo 的服务就启动不了了。
 
+config.yaml 存入了Base64的内容，导致无法启动。
