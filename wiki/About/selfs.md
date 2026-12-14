@@ -1,4 +1,8 @@
 ---
+homepage:
+  featured: true
+  order: 2
+  note: 最初只想给做过的东西留个地方。
 title: 导航｜关于自己
 createTime: 2024/09/17 21:45:21
 permalink: /self/hup3y0ye/

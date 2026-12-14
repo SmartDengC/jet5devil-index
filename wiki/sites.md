@@ -25,6 +25,7 @@ permalink: /sites-collect/
 ---
 
 <CardGrid cols="3">
+  <LinkCard title="lizheng.ai" icon="openmoji:thread" href="https://www.lizheng.ai/" />
   <LinkCard title="小林 coding" icon="https://cdn.xiaolincoding.com/icon.webp" href="https://xiaolincoding.com/" />
   <LinkCard  title="berwin/Blog" icon="logos:blogger" href="https://github.com/berwin/Blog" />
   <LinkCard title="小傅哥虫洞栈" icon="logos:fastify-icon" href="https://bugstack.cn/" />
@@ -41,7 +42,6 @@ permalink: /sites-collect/
 ---
 
 <CardGrid cols="3">
-  <LinkCard title="Memo Cloud" icon="openmoji:thread" href="http://132.232.242.223/login" />
   <LinkCard title="Zread" icon="openmoji:thread" href="https://zread.ai/" />
   <LinkCard title="DeepWiki" icon="openmoji:wikidata" href="https://deepwiki.org/" />
   <LinkCard title="Ai Chatoszx" icon="arcticons:openai-chatgpt" href="https://v2.aichatoszx.com/" />

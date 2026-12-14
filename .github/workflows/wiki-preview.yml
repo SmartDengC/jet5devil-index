@@ -41,6 +41,7 @@ jobs:
 
       - run: pnpm install --no-lockfile
       - run: pnpm wiki:build
+      - run: node .github/homepage.cjs wiki
 
       - name: Deploy wiki to Server
         uses: easingthemes/ssh-deploy@v2.1.5
