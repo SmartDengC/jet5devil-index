@@ -1,6 +1,5 @@
 ---
 pageLayout: home
-
 config:
   - type: banner
     full: true
@@ -38,6 +37,7 @@ config:
         details: 面向对象编程的代码设计经验总结
         link: /design-pattern/
   - type: custom
+title: Home
 ---
 
 <h2 style="text-align: center;margin: 32px 0 32px">开源项目</h2>
