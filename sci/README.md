@@ -1,6 +1,5 @@
 ---
 pageLayout: home
-
 config:
   - type: banner
     full: true
@@ -35,6 +34,7 @@ config:
         details: xxxx
         link: /design-pattern/
   - type: custom
+title: Home
 ---
 
 <h2 style="text-align: center;margin: 32px 0 32px">开源项目</h2>

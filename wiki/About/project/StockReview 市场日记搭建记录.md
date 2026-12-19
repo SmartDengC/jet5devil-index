@@ -1,4 +1,8 @@
 ---
+homepage:
+  featured: true
+  order: 3
+  note: 把每天的行情和自己的操作记在一起。
 title: StockReview 市场日记
 createTime: 2026/12/04 23:00:11
 permalink: /self/7ofa14pi/

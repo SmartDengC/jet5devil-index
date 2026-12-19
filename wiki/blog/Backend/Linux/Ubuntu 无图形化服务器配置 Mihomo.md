@@ -145,6 +145,8 @@ sudo cp /etc/mihomo/config.yaml /etc/mihomo/proxy_provider.txt
 
 然后用下面的内容替换原有的 `/etc/mihomo/config.yaml`文件内容：
 
+使用 `vim /etc/mihomo/config.yaml` 编辑 mihomo 的配置文件，然后将以下内容替换原有内容，注意修改了配置文件，是需要重启 mihomo 的服务的，后面有说明。
+
 ```yaml
 mixed-port: 7890
 allow-lan: true
@@ -301,12 +303,13 @@ curl --proxy http://127.0.0.1:7890 \
 
 如果所有节点都无法访问 Binance，可能是节点出口 IP 被 Binance 限制，或者订阅服务商不支持 Binance 线路。
 
-## 8、可选：启用 Mihomo 控制器
+## 8、可选：启用 Mihomo external-controller控制器
 
 如果需要通过 API 查看或切换节点，在 `/etc/mihomo/config.yaml` 顶层加入：
 
 ```yaml
 external-controller: 127.0.0.1:9090
+secret: 设置一个你自己的密码   # 例如：mihomo123
 ```
 
 重启服务：
@@ -393,3 +396,40 @@ git config --global --get https.proxy
 今天误触使用`sudo systemctl restart mihomo` 重启了mihomo的服务，后面mihomo 的服务就启动不了了。
 
 config.yaml 存入了Base64的内容，导致无法启动。
+
+
+
+20261219
+
+在服务器一直使用代理，订阅流量很快就用完了，切换了一个订阅，然后学习切换代理模型，rule/global 表示走代理，direct表示不走代理。
+
+| 模式           | 效果                               | 适用场景             |
+| -------------- | ---------------------------------- | -------------------- |
+| rule（规则）   | 按规则分流（国内直连、国外走代理） | 日常推荐使用         |
+| global（全局） | 所有流量都走代理                   | 临时强制全代理       |
+| direct（直连） | 所有流量都不走代理，直接出去       | 临时关闭代理时用这个 |
+
+需要打开 mihomo 的external-controller功能，下面是切换模式的命令：
+
+- 切换到direct模式
+
+- ```
+  # 切换到直连模式（不走代理）
+  curl -X PATCH "http://127.0.0.1:9090/configs" \
+    -H "Authorization: Bearer 你的secret" \
+    -H "Content-Type: application/json" \
+    -d '{"mode":"direct"}'
+  ```
+
+- 切换到rule模式
+
+- ```
+  # 切换回规则模式（走代理）
+  curl -X PATCH "http://127.0.0.1:9090/configs" \
+    -H "Authorization: Bearer 你的secret" \
+    -H "Content-Type: application/json" \
+    -d '{"mode":"rule"}'
+  ```
+
+
+

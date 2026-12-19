@@ -27,6 +27,7 @@ jobs:
       - run: pnpm install --no-lockfile
 
       - run: pnpm iron:build
+      - run: node .github/homepage.cjs iron
 
       - name: Deploy iron to Server
         uses: easingthemes/ssh-deploy@v2.1.5

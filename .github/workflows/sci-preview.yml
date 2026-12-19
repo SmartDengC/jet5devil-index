@@ -26,6 +26,7 @@ jobs:
 
       - run: pnpm install --no-lockfile
       - run: pnpm sci:build
+      - run: node .github/homepage.cjs sci
 
       - name: Deploy sci to Server
         uses: easingthemes/ssh-deploy@v2.1.5
